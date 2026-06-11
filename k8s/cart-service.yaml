@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cart-service
+  namespace: commerceflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cart-service
+  template:
+    metadata:
+      labels:
+        app: cart-service
+    spec:
+      containers:
+        - name: cart-service
+          image: ghcr.io/your-org/commerceflow/cart-service:latest
+          ports:
+            - containerPort: 8083
+          env:
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: commerceflow-db-endpoints, key: CART_DB_HOST } }
+            - name: DB_NAME
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: CART_DB_NAME } }
+            - name: DB_USER
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: DB_USER } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: commerceflow-secrets, key: DB_PASSWORD } }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: commerceflow-secrets, key: JWT_SECRET } }
+          readinessProbe:
+            tcpSocket: { port: 8083 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cart-service
+  namespace: commerceflow
+spec:
+  selector:
+    app: cart-service
+  ports:
+    - port: 8083
+      targetPort: 8083

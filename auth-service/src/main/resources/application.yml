@@ -1,0 +1,19 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:auth-db}:${DB_PORT:5432}/${DB_NAME:authdb}
+    username: ${DB_USER:commerce}
+    password: ${DB_PASSWORD:commerce}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+commerceflow:
+  jwt-secret: ${JWT_SECRET:commerceflow-demo-secret-key-commerceflow-demo-secret}
+  jwt-expiration-minutes: 120
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

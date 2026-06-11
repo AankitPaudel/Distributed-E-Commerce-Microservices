@@ -1,0 +1,8 @@
+aws_region        = "us-east-1"
+project_name      = "commerceflow"
+environment       = "dev"
+db_username       = "commerce"
+db_password       = "replace-with-strong-password"
+rabbitmq_username = "commerce"
+rabbitmq_password = "replace-with-strong-rabbit-password"
+jwt_secret        = "replace-with-at-least-64-characters-for-hmac-signing"

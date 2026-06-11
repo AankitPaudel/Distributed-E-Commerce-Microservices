@@ -1,0 +1,23 @@
+server:
+  port: 8084
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:order-db}:${DB_PORT:5432}/${DB_NAME:orderdb}
+    username: ${DB_USER:commerce}
+    password: ${DB_PASSWORD:commerce}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBIT_HOST:rabbitmq}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:commerce}
+    password: ${RABBIT_PASS:commerce}
+    ssl:
+      enabled: ${RABBIT_SSL_ENABLED:false}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

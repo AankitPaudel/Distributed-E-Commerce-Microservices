@@ -1,0 +1,84 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: ["5672:5672", "15672:15672"]
+    environment:
+      RABBITMQ_DEFAULT_USER: commerce
+      RABBITMQ_DEFAULT_PASS: commerce
+
+  redis:
+    image: redis:7.4-alpine
+    ports: ["6379:6379"]
+
+  auth-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: authdb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5433:5432"]
+  product-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: productdb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5434:5432"]
+  cart-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: cartdb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5435:5432"]
+  order-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: orderdb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5436:5432"]
+  inventory-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: inventorydb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5437:5432"]
+  notification-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: notificationdb, POSTGRES_USER: commerce, POSTGRES_PASSWORD: commerce }
+    ports: ["5438:5432"]
+
+  auth-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: auth-service } }
+    environment: &common_env
+      JWT_SECRET: "commerceflow-demo-secret-key-commerceflow-demo-secret"
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: commerce
+      RABBIT_PASS: commerce
+    ports: ["8081:8081"]
+    depends_on: [auth-db, rabbitmq]
+  product-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: product-service } }
+    environment:
+      <<: *common_env
+      REDIS_HOST: redis
+    ports: ["8082:8082"]
+    depends_on: [product-db, redis]
+  cart-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: cart-service } }
+    environment: *common_env
+    ports: ["8083:8083"]
+    depends_on: [cart-db]
+  order-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: order-service } }
+    environment: *common_env
+    ports: ["8084:8084"]
+    depends_on: [order-db, rabbitmq]
+  inventory-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: inventory-service } }
+    environment: *common_env
+    ports: ["8085:8085"]
+    depends_on: [inventory-db, rabbitmq]
+  payment-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: payment-service } }
+    environment: *common_env
+    ports: ["8086:8086"]
+    depends_on: [rabbitmq]
+  notification-service:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: notification-service } }
+    environment: *common_env
+    ports: ["8087:8087"]
+    depends_on: [notification-db, rabbitmq]
+  api-gateway:
+    build: { context: ., dockerfile: Dockerfile, args: { SERVICE: api-gateway } }
+    environment:
+      JWT_SECRET: "commerceflow-demo-secret-key-commerceflow-demo-secret"
+    ports: ["8080:8080"]
+    depends_on: [auth-service, product-service, cart-service, order-service, inventory-service, payment-service, notification-service]

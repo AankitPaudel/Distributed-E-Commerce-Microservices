@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: commerceflow-config
+  namespace: commerceflow
+data:
+  REDIS_HOST: "commerceflow-redis.cache.amazonaws.com"
+  REDIS_PORT: "6379"
+  RABBIT_HOST: "commerceflow-mq.mq.amazonaws.com"
+  RABBIT_PORT: "5671"
+  RABBIT_SSL_ENABLED: "true"
+  RABBIT_USER: "commerce"
+  DB_USER: "commerce"
+  AUTH_DB_NAME: "authdb"
+  PRODUCT_DB_NAME: "productdb"
+  CART_DB_NAME: "cartdb"
+  ORDER_DB_NAME: "orderdb"
+  INVENTORY_DB_NAME: "inventorydb"
+  NOTIFICATION_DB_NAME: "notificationdb"

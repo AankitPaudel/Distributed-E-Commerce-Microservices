@@ -1,0 +1,15 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: payment-service
+  rabbitmq:
+    host: ${RABBIT_HOST:rabbitmq}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:commerce}
+    password: ${RABBIT_PASS:commerce}
+    ssl:
+      enabled: ${RABBIT_SSL_ENABLED:false}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

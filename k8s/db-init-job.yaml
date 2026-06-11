@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: commerceflow-db-init
+  namespace: commerceflow
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: db-init
+          image: postgres:16-alpine
+          env:
+            - name: PGHOST
+              valueFrom: { secretKeyRef: { name: commerceflow-db-endpoints, key: AUTH_DB_HOST } }
+            - name: PGUSER
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: DB_USER } }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: commerceflow-secrets, key: DB_PASSWORD } }
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              for db in authdb productdb cartdb orderdb inventorydb notificationdb; do
+                psql -d commerceflow -tc "SELECT 1 FROM pg_database WHERE datname = '$db'" | grep -q 1 || \
+                psql -d commerceflow -c "CREATE DATABASE $db"
+              done

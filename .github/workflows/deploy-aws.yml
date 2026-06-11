@@ -1,0 +1,63 @@
+name: Deploy to AWS EKS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  AWS_REGION: us-east-1
+  EKS_CLUSTER_NAME: commerceflow-dev
+  PROJECT_NAME: commerceflow
+
+jobs:
+  build-push-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    strategy:
+      matrix:
+        service:
+          - api-gateway
+          - auth-service
+          - product-service
+          - cart-service
+          - order-service
+          - inventory-service
+          - payment-service
+          - notification-service
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+
+      - name: Build and push service image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SERVICE: ${{ matrix.service }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build --build-arg SERVICE=$SERVICE -t $REGISTRY/$PROJECT_NAME/$SERVICE:$IMAGE_TAG .
+          docker push $REGISTRY/$PROJECT_NAME/$SERVICE:$IMAGE_TAG
+
+      - name: Configure kubectl
+        run: aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER_NAME
+
+      - name: Apply manifests and update image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          SERVICE: ${{ matrix.service }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          kubectl apply -k k8s
+          kubectl -n commerceflow set image deployment/$SERVICE $SERVICE=$REGISTRY/$PROJECT_NAME/$SERVICE:$IMAGE_TAG
+          kubectl -n commerceflow rollout status deployment/$SERVICE --timeout=180s

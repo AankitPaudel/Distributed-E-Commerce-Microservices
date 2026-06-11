@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: commerceflow
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: ghcr.io/your-org/commerceflow/payment-service:latest
+          ports:
+            - containerPort: 8086
+          env:
+            - name: RABBIT_HOST
+              valueFrom: { secretKeyRef: { name: commerceflow-db-endpoints, key: RABBIT_HOST } }
+            - name: RABBIT_USER
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: RABBIT_USER } }
+            - name: RABBIT_PORT
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: RABBIT_PORT } }
+            - name: RABBIT_SSL_ENABLED
+              valueFrom: { configMapKeyRef: { name: commerceflow-config, key: RABBIT_SSL_ENABLED } }
+            - name: RABBIT_PASS
+              valueFrom: { secretKeyRef: { name: commerceflow-secrets, key: RABBIT_PASS } }
+          readinessProbe:
+            tcpSocket: { port: 8086 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: commerceflow
+spec:
+  selector:
+    app: payment-service
+  ports:
+    - port: 8086
+      targetPort: 8086
