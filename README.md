@@ -236,19 +236,4 @@ curl -X POST http://localhost:8080/api/payments \
   -d '{"orderId":1,"amount":179.98,"forceSuccess":true}'
 ```
 
-## Resume Description
-
-Distributed E-Commerce Microservices Platform: Built a production-style e-commerce backend using Spring Boot microservices, API Gateway, JWT authentication, PostgreSQL, Redis, RabbitMQ, and Docker. Designed independent services for users, products, cart, orders, inventory, payments, and notifications, enabling asynchronous order processing and service-to-service communication. Implemented Redis caching, event-driven workflows, containerized deployment, Swagger API documentation, and automated testing with JUnit/Mockito.
-
-Cloud upgrade version:
-
-Distributed E-Commerce Microservices Platform: Built and cloud-deployed a production-style e-commerce backend using Spring Boot microservices, Spring Cloud Gateway, JWT authentication, PostgreSQL, Redis, RabbitMQ, Docker, Kubernetes, Terraform, and AWS. Provisioned EKS, RDS PostgreSQL, ElastiCache Redis, Amazon MQ, ECR, ALB ingress, and GitHub Actions CI/CD to demonstrate a realistic backend deployment workflow.
-
-## Resume Bullets
-
-- Designed and developed a distributed e-commerce backend using Spring Boot microservices, Spring Cloud Gateway, and JWT authentication to support secure user, product, cart, order, payment, and inventory workflows.
-- Implemented event-driven communication with RabbitMQ for asynchronous order processing, payment confirmation, inventory updates, and notification delivery.
-- Integrated PostgreSQL with service-level databases and Redis caching to improve product lookup performance and reduce repeated database queries.
-- Containerized all services using Docker Compose and documented APIs with Swagger/OpenAPI, creating a production-style backend system ready for deployment and testing.
-- Added unit tests using JUnit and Mockito and configured a GitHub Actions CI pipeline for automated build validation.
-- Extended the platform with AWS deployment using Terraform, EKS, RDS PostgreSQL, ElastiCache Redis, Amazon MQ RabbitMQ, ECR, ALB ingress, Kubernetes manifests, and GitHub Actions CI/CD.
+sing Terraform, EKS, RDS PostgreSQL, ElastiCache Redis, Amazon MQ RabbitMQ, ECR, ALB ingress, Kubernetes manifests, and GitHub Actions CI/CD.
